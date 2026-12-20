@@ -28,6 +28,13 @@ h1{margin:0;white-space:nowrap;font-size:clamp(.72rem,2.85vw,2.1rem);font-weight
 .plane .tr{width:170px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#cfe8ff88)}
 .plane svg{display:block;filter:drop-shadow(0 4px 8px #0006)}
 @keyframes fly{from{transform:translateX(-260px)}to{transform:translateX(100vw)}}
+.sky{z-index:5}
+.plane svg{pointer-events:auto;cursor:pointer}
+.hq{position:fixed;z-index:9999;max-width:min(260px,86vw);padding:10px 14px;background:#fff;color:#111;border:3px solid #111;border-radius:18px;font:800 .95rem/1.25 "Comic Sans MS","Comic Neue","Chalkboard SE","Marker Felt",cursive,sans-serif;text-align:center;box-shadow:3px 4px 0 #0007;opacity:0;transform:scale(.6) rotate(-3deg);transform-origin:var(--tx,50%) 0;pointer-events:none;transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.hq.on{opacity:1;transform:scale(1) rotate(-2deg)}
+.hq:before,.hq:after{content:"";position:absolute;left:var(--tx,50%);margin-left:-12px;border:12px solid transparent;border-top:0}
+.hq:before{top:-15px;border-bottom:15px solid #111}
+.hq:after{top:-9px;border-bottom:13px solid #fff}
 .hero p{margin:0 0 24px;color:var(--mute)}
 .sb{position:relative;max-width:640px;margin:0 auto}
 .sb input{width:100%;padding:16px 60px 16px 52px;border-radius:14px;border:1px solid var(--line);background:#0b2350;color:var(--txt);font-size:1.02rem;outline:none;transition:border-color .2s,box-shadow .2s}
@@ -155,6 +162,22 @@ function render(){
 q.addEventListener('input',render);
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
 chips();render();
+
+(function(){
+  var pl=document.querySelector('.plane svg');if(!pl)return;
+  var b=document.createElement('div');b.className='hq';b.setAttribute('role','status');
+  b.textContent='Para de clicar no aviãozinho, e vá trabalhar!';document.body.appendChild(b);
+  var tm;
+  pl.addEventListener('click',function(e){
+    e.preventDefault();
+    var r=pl.getBoundingClientRect(),w=b.offsetWidth||240,cx=r.left+r.width/2;
+    var left=Math.max(8,Math.min(cx-w/2,window.innerWidth-w-8));
+    b.style.left=left+'px';b.style.top=(r.bottom+16)+'px';
+    b.style.setProperty('--tx',Math.max(22,Math.min(cx-left,w-22))+'px');
+    b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
+    clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('on')},3000);
+  });
+})();
 </script>
 </body>
 </html>
