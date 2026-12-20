@@ -166,16 +166,26 @@ chips();render();
 (function(){
   var pl=document.querySelector('.plane svg');if(!pl)return;
   var b=document.createElement('div');b.className='hq';b.setAttribute('role','status');
-  b.textContent='Para de clicar no aviãozinho, e vá trabalhar!';document.body.appendChild(b);
-  var tm;
-  pl.addEventListener('click',function(e){
-    e.preventDefault();
+  b.textContent='Para de clicar no aviãozinho, e vai trabalhar!';document.body.appendChild(b);
+  var LAP=18000,t0=0,raf=0,active=false;
+  function place(){
     var r=pl.getBoundingClientRect(),w=b.offsetWidth||240,cx=r.left+r.width/2;
+    var vis=cx>0&&cx<window.innerWidth;
     var left=Math.max(8,Math.min(cx-w/2,window.innerWidth-w-8));
     b.style.left=left+'px';b.style.top=(r.bottom+16)+'px';
     b.style.setProperty('--tx',Math.max(22,Math.min(cx-left,w-22))+'px');
-    b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
-    clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('on')},3000);
+    b.classList.toggle('on',vis);
+  }
+  function tick(now){
+    if(!active)return;
+    if(now-t0>=LAP){active=false;b.classList.remove('on');return}
+    place();raf=requestAnimationFrame(tick);
+  }
+  pl.addEventListener('click',function(e){
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    active=true;t0=performance.now();
+    raf=requestAnimationFrame(tick);
   });
 })();
 </script>
